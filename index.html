@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Mój Planer Dnia</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Planer" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png" />
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --red: #ef4444;
+      --red-dark: #b91c1c;
+      --red-bg: rgba(239, 68, 68, 0.16);
+      --green: #10b981;
+      --green-dark: #047857;
+      --green-bg: rgba(16, 185, 129, 0.18);
+      --accent: #38bdf8;
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: calc(84px + env(safe-area-inset-bottom));
+    }
+
+    .container {
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* Header & Date Nav */
+    .header {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .nav-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: none;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.1s, background 0.15s;
+    }
+
+    .nav-btn:active {
+      transform: scale(0.95);
+    }
+
+    .today-btn {
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--accent);
+      font-size: 13px;
+      padding: 8px 12px;
+    }
+
+    .date-picker-wrap {
+      position: relative;
+      text-align: center;
+      flex: 1;
+      cursor: pointer;
+    }
+
+    .date-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+      text-transform: capitalize;
+    }
+
+    .date-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    #dateInput {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+
+    /* Progress bar */
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .progress-bar {
+      height: 8px;
+      background: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--green);
+      width: 0%;
+      transition: width 0.3s ease;
+      border-radius: 999px;
+    }
+
+    /* Task List */
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .task-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 14px;
+      border-radius: var(--radius);
+      transition: background-color 0.22s ease, border-color 0.22s ease, transform 0.12s ease;
+      cursor: pointer;
+      border: 2px solid transparent;
+      position: relative;
+    }
+
+    .task-card:active {
+      transform: scale(0.985);
+    }
+
+    .task-card.todo {
+      background: linear-gradient(135deg, #dc2626, #b91c1c);
+      border-color: #f87171;
+      box-shadow: 0 4px 14px rgba(220, 38, 38, 0.28);
+    }
+
+    .task-card.done {
+      background: linear-gradient(135deg, #059669, #047857);
+      border-color: #34d399;
+      box-shadow: 0 4px 14px rgba(5, 150, 105, 0.25);
+    }
+
+    .task-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .check-circle {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 2.5px solid rgba(255, 255, 255, 0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.2s;
+    }
+
+    .task-card.done .check-circle {
+      background: #ffffff;
+      color: #047857;
+    }
+
+    .task-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .task-text {
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.3;
+      word-break: break-word;
+    }
+
+    .task-card.done .task-text {
+      text-decoration: line-through;
+      opacity: 0.92;
+    }
+
+    .task-badge {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(0, 0, 0, 0.24);
+      padding: 2px 8px;
+      border-radius: 999px;
+      color: rgba(255, 255, 255, 0.92);
+    }
+
+    .task-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      background: rgba(0, 0, 0, 0.22);
+      border: none;
+      color: #fff;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 42px 20px;
+      color: var(--text-muted);
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px dashed var(--surface-2);
+    }
+
+    /* Bottom Add Bar */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+      background: rgba(15, 23, 42, 0.9);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--surface);
+      display: flex;
+      justify-content: center;
+      z-index: 20;
+    }
+
+    .add-main-btn {
+      width: 100%;
+      max-width: 520px;
+      background: var(--accent);
+      color: #0f172a;
+      border: none;
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(56, 189, 248, 0.35);
+    }
+
+    .add-main-btn:disabled {
+      background: var(--surface-2);
+      color: var(--text-muted);
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      width: 100%;
+      max-width: 520px;
+      border-radius: 22px 22px 0 0;
+      padding: 20px 20px calc(24px + env(safe-area-inset-bottom));
+      animation: slideUp 0.2s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    .modal h3 {
+      margin: 0 0 14px;
+      font-size: 18px;
+    }
+
+    .text-input {
+      width: 100%;
+      background: var(--bg);
+      border: 2px solid var(--surface-2);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 16px;
+      outline: none;
+      margin-bottom: 14px;
+      user-select: text;
+    }
+
+    .text-input:focus {
+      border-color: var(--accent);
+    }
+
+    .freq-label {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .freq-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .freq-option {
+      background: var(--bg);
+      border: 2px solid var(--surface-2);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .freq-option.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent);
+    }
+
+    .freq-option:first-child {
+      grid-column: span 2;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-cancel {
+      flex: 1;
+      background: var(--surface-2);
+      color: var(--text);
+      border: none;
+      padding: 14px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-save {
+      flex: 2;
+      background: var(--accent);
+      color: #0f172a;
+      border: none;
+      padding: 14px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .delete-options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn-danger {
+      background: var(--red);
+      color: #fff;
+      border: none;
+      padding: 14px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="top-bar">
+        <button class="nav-btn" id="prevDayBtn" aria-label="Poprzedni dzień">◀</button>
+        <div class="date-picker-wrap">
+          <div class="date-title" id="dateTitle">Dzisiaj</div>
+          <div class="date-sub" id="dateSub">Kliknij, aby wybrać datę</div>
+          <input type="date" id="dateInput" aria-label="Wybierz datę" />
+        </div>
+        <button class="nav-btn today-btn" id="todayBtn">Dziś</button>
+        <button class="nav-btn" id="nextDayBtn" aria-label="Następny dzień">▶</button>
+      </div>
+
+      <div class="progress-wrap">
+        <span id="counterText">Zadania: 0 / 15</span>
+        <span id="doneText">Wykonano: 0%</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+
+    <div class="task-list" id="taskList"></div>
+  </div>
+
+  <div class="bottom-bar">
+    <button class="add-main-btn" id="openAddModalBtn">+ Dodaj zadanie (max 15 dziennie)</button>
+  </div>
+
+  <!-- Add / Edit Modal -->
+  <div class="modal-backdrop" id="taskModal">
+    <div class="modal">
+      <h3 id="modalTitle">Nowe zadanie</h3>
+      <input type="text" class="text-input" id="taskInput" placeholder="Np. Zrób lekcje, trening, zakupy..." maxlength="120" />
+      <span class="freq-label">Powtarzanie zadania:</span>
+      <div class="freq-grid" id="freqGrid">
+        <div class="freq-option active" data-freq="once">Jednorazowo</div>
+        <div class="freq-option" data-freq="daily">Codziennie</div>
+        <div class="freq-option" data-freq="weekly">Co tydzień</div>
+        <div class="freq-option" data-freq="biweekly">Co 2 tygodnie</div>
+        <div class="freq-option" data-freq="monthly">Co miesiąc</div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-cancel" id="closeModalBtn">Anuluj</button>
+        <button class="btn-save" id="saveTaskBtn">Zapisz</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Recurring Modal -->
+  <div class="modal-backdrop" id="deleteModal">
+    <div class="modal">
+      <h3>Usunąć zadanie cykliczne?</h3>
+      <p style="color: var(--text-muted); font-size: 14px; margin-top: 0;">To zadanie powtarza się w kolejnych dniach.</p>
+      <div class="delete-options">
+        <button class="btn-danger" id="delSingleBtn">Usuń tylko w tym dniu</button>
+        <button class="btn-danger" style="background:#991b1b;" id="delSeriesBtn">Usuń od tego dnia na zawsze</button>
+        <button class="btn-cancel" id="delCancelBtn">Anuluj</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "moj_planer_dnia_v1";
+    const MAX_TASKS = 15;
+
+    // State structure:
+    // rules: [{ id, text, freq: 'once'|'daily'|'weekly'|'biweekly'|'monthly', startDate: 'YYYY-MM-DD', endDate: null|'YYYY-MM-DD', skippedDates: [] }]
+    // completions: { 'YYYY-MM-DD': { [ruleId]: true } }
+    let state = loadState();
+    let currentDate = toDateStr(new Date());
+    let editingRuleId = null;
+    let selectedFreq = "once";
+    let pendingDeleteId = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { rules: [], completions: {} };
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function toDateStr(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function parseDate(str) {
+      const [y, m, d] = str.split("-").map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function addDays(dateStr, days) {
+      const d = parseDate(dateStr);
+      d.setDate(d.getDate() + days);
+      return toDateStr(d);
+    }
+
+    function diffDays(startStr, targetStr) {
+      const d1 = Date.UTC(...startStr.split("-").map((v, i) => i === 1 ? Number(v) - 1 : Number(v)));
+      const d2 = Date.UTC(...targetStr.split("-").map((v, i) => i === 1 ? Number(v) - 1 : Number(v)));
+      return Math.round((d2 - d1) / 86400000);
+    }
+
+    function matchesRuleOnDate(rule, dateStr) {
+      if (dateStr < rule.startDate) return false;
+      if (rule.endDate && dateStr > rule.endDate) return false;
+      if (rule.skippedDates && rule.skippedDates.includes(dateStr)) return false;
+
+      if (rule.freq === "once") {
+        return dateStr === rule.startDate;
+      }
+      if (rule.freq === "daily") {
+        return true;
+      }
+      if (rule.freq === "weekly") {
+        return diffDays(rule.startDate, dateStr) % 7 === 0;
+      }
+      if (rule.freq === "biweekly") {
+        return diffDays(rule.startDate, dateStr) % 14 === 0;
+      }
+      if (rule.freq === "monthly") {
+        const s = parseDate(rule.startDate);
+        const t = parseDate(dateStr);
+        const lastDayOfTargetMonth = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate();
+        const expectedDay = Math.min(s.getDate(), lastDayOfTargetMonth);
+        return t.getDate() === expectedDay;
+      }
+      return false;
+    }
+
+    function getTasksForDate(dateStr) {
+      return state.rules.filter(r => matchesRuleOnDate(r, dateStr)).slice(0, MAX_TASKS);
+    }
+
+    function isTaskDone(dateStr, ruleId) {
+      return Boolean(state.completions[dateStr] && state.completions[dateStr][ruleId]);
+    }
+
+    function toggleTaskDone(dateStr, ruleId) {
+      if (!state.completions[dateStr]) state.completions[dateStr] = {};
+      state.completions[dateStr][ruleId] = !state.completions[dateStr][ruleId];
+      saveState();
+      render();
+    }
+
+    const FREQ_LABELS = {
+      once: "",
+      daily: "Codziennie",
+      weekly: "Co tydzień",
+      biweekly: "Co 2 tyg.",
+      monthly: "Co miesiąc"
+    };
+
+    function formatDisplayDate(dateStr) {
+      const todayStr = toDateStr(new Date());
+      const tomorrowStr = addDays(todayStr, 1);
+      const yesterdayStr = addDays(todayStr, -1);
+
+      const d = parseDate(dateStr);
+      const fullFormatted = d.toLocaleDateString("pl-PL", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      });
+
+      if (dateStr === todayStr) return { title: "Dzisiaj", sub: fullFormatted };
+      if (dateStr === tomorrowStr) return { title: "Jutro", sub: fullFormatted };
+      if (dateStr === yesterdayStr) return { title: "Wczoraj", sub: fullFormatted };
+
+      const shortTitle = d.toLocaleDateString("pl-PL", {
+        weekday: "short",
+        day: "numeric",
+        month: "long"
+      });
+      return { title: shortTitle, sub: `${d.getFullYear()} • Kliknij, aby zmienić` };
+    }
+
+    function render() {
+      const info = formatDisplayDate(currentDate);
+      document.getElementById("dateTitle").textContent = info.title;
+      document.getElementById("dateSub").textContent = info.sub;
+      document.getElementById("dateInput").value = currentDate;
+
+      const tasks = getTasksForDate(currentDate);
+      const doneCount = tasks.filter(t => isTaskDone(currentDate, t.id)).length;
+      const pct = tasks.length ? Math.round((doneCount / tasks.length) * 100) : 0;
+
+      document.getElementById("counterText").textContent = `Zadania: ${tasks.length} / ${MAX_TASKS}`;
+      document.getElementById("doneText").textContent = `Wykonano: ${doneCount}/${tasks.length} (${pct}%)`;
+      document.getElementById("progressFill").style.width = `${pct}%`;
+
+      const addBtn = document.getElementById("openAddModalBtn");
+      if (tasks.length >= MAX_TASKS) {
+        addBtn.disabled = true;
+        addBtn.textContent = "Osiągnięto limit 15 zadań na ten dzień";
+      } else {
+        addBtn.disabled = false;
+        addBtn.textContent = `+ Dodaj zadanie (${tasks.length}/${MAX_TASKS})`;
+      }
+
+      const listEl = document.getElementById("taskList");
+      listEl.innerHTML = "";
+
+      if (tasks.length === 0) {
+        listEl.innerHTML = `
+          <div class="empty-state">
+            <div style="font-size: 32px; margin-bottom: 8px;">📝</div>
+            <div style="font-weight: 600; color: var(--text); margin-bottom: 4px;">Brak zadań na ten dzień</div>
+            <div style="font-size: 13px;">Kliknij przycisk poniżej, aby dodać zadania (do 15 dziennie).</div>
+          </div>
+        `;
+        return;
+      }
+
+      tasks.forEach((task, idx) => {
+        const done = isTaskDone(currentDate, task.id);
+        const card = document.createElement("div");
+        card.className = `task-card ${done ? "done" : "todo"}`;
+
+        const badgeHtml = FREQ_LABELS[task.freq]
+          ? `<span class="task-badge">↻ ${FREQ_LABELS[task.freq]}</span>`
+          : "";
+
+        card.innerHTML = `
+          <div class="task-num">${idx + 1}</div>
+          <div class="check-circle">${done ? "✓" : ""}</div>
+          <div class="task-content">
+            <div class="task-text">${escapeHtml(task.text)}</div>
+            ${badgeHtml}
+          </div>
+          <div class="task-actions">
+            <button class="icon-btn edit-btn" title="Edytuj">✎</button>
+            <button class="icon-btn del-btn" title="Usuń">✕</button>
+          </div>
+        `;
+
+        card.addEventListener("click", (e) => {
+          if (e.target.closest(".icon-btn")) return;
+          toggleTaskDone(currentDate, task.id);
+        });
+
+        card.querySelector(".edit-btn").addEventListener("click", (e) => {
+          e.stopPropagation();
+          openEditModal(task);
+        });
+
+        card.querySelector(".del-btn").addEventListener("click", (e) => {
+          e.stopPropagation();
+          handleDelete(task);
+        });
+
+        listEl.appendChild(card);
+      });
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    // Modal handlers
+    const taskModal = document.getElementById("taskModal");
+    const taskInput = document.getElementById("taskInput");
+
+    function setFreqUI(freq) {
+      selectedFreq = freq;
+      document.querySelectorAll(".freq-option").forEach(el => {
+        el.classList.toggle("active", el.dataset.freq === freq);
+      });
+    }
+
+    document.querySelectorAll(".freq-option").forEach(el => {
+      el.addEventListener("click", () => setFreqUI(el.dataset.freq));
+    });
+
+    document.getElementById("openAddModalBtn").addEventListener("click", () => {
+      editingRuleId = null;
+      document.getElementById("modalTitle").textContent = "Nowe zadanie";
+      taskInput.value = "";
+      setFreqUI("once");
+      taskModal.classList.add("open");
+      setTimeout(() => taskInput.focus(), 80);
+    });
+
+    function openEditModal(task) {
+      editingRuleId = task.id;
+      document.getElementById("modalTitle").textContent = "Edytuj zadanie";
+      taskInput.value = task.text;
+      setFreqUI(task.freq);
+      taskModal.classList.add("open");
+      setTimeout(() => taskInput.focus(), 80);
+    }
+
+    document.getElementById("closeModalBtn").addEventListener("click", () => {
+      taskModal.classList.remove("open");
+    });
+
+    document.getElementById("saveTaskBtn").addEventListener("click", () => {
+      const text = taskInput.value.trim();
+      if (!text) return;
+
+      if (editingRuleId) {
+        const rule = state.rules.find(r => r.id === editingRuleId);
+        if (rule) {
+          if (rule.freq !== "once" && rule.startDate < currentDate) {
+            // End old rule yesterday, start updated rule today
+            rule.endDate = addDays(currentDate, -1);
+            state.rules.push({
+              id: "r_" + Date.now(),
+              text,
+              freq: selectedFreq,
+              startDate: currentDate,
+              endDate: null,
+              skippedDates: []
+            });
+          } else {
+            rule.text = text;
+            rule.freq = selectedFreq;
+            if (selectedFreq === "once") {
+              rule.startDate = currentDate;
+              rule.endDate = null;
+            }
+          }
+        }
+      } else {
+        if (getTasksForDate(currentDate).length >= MAX_TASKS) return;
+        state.rules.push({
+          id: "r_" + Date.now(),
+          text,
+          freq: selectedFreq,
+          startDate: currentDate,
+          endDate: null,
+          skippedDates: []
+        });
+      }
+
+      saveState();
+      taskModal.classList.remove("open");
+      render();
+    });
+
+    taskInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") document.getElementById("saveTaskBtn").click();
+    });
+
+    // Delete logic
+    const deleteModal = document.getElementById("deleteModal");
+
+    function handleDelete(task) {
+      if (task.freq === "once") {
+        state.rules = state.rules.filter(r => r.id !== task.id);
+        saveState();
+        render();
+      } else {
+        pendingDeleteId = task.id;
+        deleteModal.classList.add("open");
+      }
+    }
+
+    document.getElementById("delSingleBtn").addEventListener("click", () => {
+      const rule = state.rules.find(r => r.id === pendingDeleteId);
+      if (rule) {
+        if (!rule.skippedDates) rule.skippedDates = [];
+        rule.skippedDates.push(currentDate);
+        saveState();
+      }
+      deleteModal.classList.remove("open");
+      render();
+    });
+
+    document.getElementById("delSeriesBtn").addEventListener("click", () => {
+      const rule = state.rules.find(r => r.id === pendingDeleteId);
+      if (rule) {
+        if (rule.startDate >= currentDate) {
+          state.rules = state.rules.filter(r => r.id !== pendingDeleteId);
+        } else {
+          rule.endDate = addDays(currentDate, -1);
+        }
+        saveState();
+      }
+      deleteModal.classList.remove("open");
+      render();
+    });
+
+    document.getElementById("delCancelBtn").addEventListener("click", () => {
+      deleteModal.classList.remove("open");
+    });
+
+    // Navigation
+    document.getElementById("prevDayBtn").addEventListener("click", () => {
+      currentDate = addDays(currentDate, -1);
+      render();
+    });
+
+    document.getElementById("nextDayBtn").addEventListener("click", () => {
+      currentDate = addDays(currentDate, 1);
+      render();
+    });
+
+    document.getElementById("todayBtn").addEventListener("click", () => {
+      currentDate = toDateStr(new Date());
+      render();
+    });
+
+    document.getElementById("dateInput").addEventListener("change", (e) => {
+      if (e.target.value) {
+        currentDate = e.target.value;
+        render();
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
