@@ -20,10 +20,8 @@
       --text-muted: #94a3b8;
       --red: #ef4444;
       --red-dark: #b91c1c;
-      --red-bg: rgba(239, 68, 68, 0.16);
       --green: #10b981;
       --green-dark: #047857;
-      --green-bg: rgba(16, 185, 129, 0.18);
       --accent: #38bdf8;
       --radius: 16px;
     }
@@ -147,6 +145,34 @@
       border-radius: 999px;
     }
 
+    /* Quick sort / auto-bottom toggle bar */
+    .toolbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255,255,255,0.07);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .auto-bottom-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .auto-bottom-toggle input {
+      accent-color: var(--accent);
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
     /* Task List */
     .task-list {
       display: flex;
@@ -157,8 +183,8 @@
     .task-card {
       display: flex;
       align-items: center;
-      gap: 12px;
-      padding: 14px 14px;
+      gap: 10px;
+      padding: 12px 12px;
       border-radius: var(--radius);
       transition: background-color 0.22s ease, border-color 0.22s ease, transform 0.12s ease;
       cursor: pointer;
@@ -183,21 +209,21 @@
     }
 
     .task-num {
-      width: 26px;
-      height: 26px;
+      width: 24px;
+      height: 24px;
       border-radius: 50%;
       background: rgba(0, 0, 0, 0.25);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
       flex-shrink: 0;
     }
 
     .check-circle {
-      width: 26px;
-      height: 26px;
+      width: 25px;
+      height: 25px;
       border-radius: 50%;
       border: 2.5px solid rgba(255, 255, 255, 0.85);
       display: flex;
@@ -218,7 +244,7 @@
     }
 
     .task-text {
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 600;
       line-height: 1.3;
       word-break: break-word;
@@ -242,21 +268,48 @@
 
     .task-actions {
       display: flex;
-      gap: 6px;
+      align-items: center;
+      gap: 4px;
       flex-shrink: 0;
+    }
+
+    .move-col {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .move-btn {
+      background: rgba(0, 0, 0, 0.25);
+      border: none;
+      color: #fff;
+      width: 26px;
+      height: 20px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .move-btn:disabled {
+      opacity: 0.25;
+      cursor: default;
     }
 
     .icon-btn {
       background: rgba(0, 0, 0, 0.22);
       border: none;
       color: #fff;
-      width: 34px;
-      height: 34px;
+      width: 32px;
+      height: 36px;
       border-radius: 10px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 15px;
+      font-size: 14px;
       cursor: pointer;
     }
 
@@ -310,7 +363,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.7);
+      background: rgba(0, 0, 0, 0.72);
       display: none;
       align-items: flex-end;
       justify-content: center;
@@ -325,6 +378,8 @@
       background: var(--surface);
       width: 100%;
       max-width: 520px;
+      max-height: 90dvh;
+      overflow-y: auto;
       border-radius: 22px 22px 0 0;
       padding: 20px 20px calc(24px + env(safe-area-inset-bottom));
       animation: slideUp 0.2s ease-out;
@@ -368,16 +423,16 @@
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 8px;
-      margin-bottom: 18px;
+      margin-bottom: 14px;
     }
 
     .freq-option {
       background: var(--bg);
       border: 2px solid var(--surface-2);
       color: var(--text);
-      padding: 10px 12px;
+      padding: 10px 10px;
       border-radius: 12px;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 600;
       text-align: center;
       cursor: pointer;
@@ -389,13 +444,43 @@
       color: var(--accent);
     }
 
-    .freq-option:first-child {
+    .freq-option.span-2 {
       grid-column: span 2;
+    }
+
+    .custom-days-wrap {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg);
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--surface-2);
+      margin-bottom: 14px;
+      font-size: 14px;
+    }
+
+    .custom-days-wrap.visible {
+      display: flex;
+    }
+
+    .custom-days-input {
+      width: 72px;
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 16px;
+      font-weight: 700;
+      text-align: center;
+      user-select: text;
     }
 
     .modal-actions {
       display: flex;
       gap: 10px;
+      margin-top: 6px;
     }
 
     .btn-cancel {
@@ -461,6 +546,14 @@
       <div class="progress-bar">
         <div class="progress-fill" id="progressFill"></div>
       </div>
+
+      <div class="toolbar-row">
+        <label class="auto-bottom-toggle">
+          <input type="checkbox" id="autoBottomCheckbox" />
+          <span>Zrobione (zielone) na sam dół</span>
+        </label>
+        <span>Kolejność: ▲▼</span>
+      </div>
     </div>
 
     <div class="task-list" id="taskList"></div>
@@ -477,12 +570,24 @@
       <input type="text" class="text-input" id="taskInput" placeholder="Np. Zrób lekcje, trening, zakupy..." maxlength="120" />
       <span class="freq-label">Powtarzanie zadania:</span>
       <div class="freq-grid" id="freqGrid">
-        <div class="freq-option active" data-freq="once">Jednorazowo</div>
+        <div class="freq-option span-2 active" data-freq="once">Jednorazowo</div>
         <div class="freq-option" data-freq="daily">Codziennie</div>
+        <div class="freq-option" data-freq="weekdays">Dni robocze (Pn–Pt)</div>
+        <div class="freq-option" data-freq="weekends">Tylko weekendy (Sb–Nd)</div>
         <div class="freq-option" data-freq="weekly">Co tydzień</div>
         <div class="freq-option" data-freq="biweekly">Co 2 tygodnie</div>
-        <div class="freq-option" data-freq="monthly">Co miesiąc</div>
+        <div class="freq-option" data-freq="days20">Co 20 dni</div>
+        <div class="freq-option" data-freq="days30">Co 30 dni</div>
+        <div class="freq-option" data-freq="monthly">Co miesiąc (ta sama data)</div>
+        <div class="freq-option span-2" data-freq="custom_days">Co X dni (własna liczba)...</div>
       </div>
+
+      <div class="custom-days-wrap" id="customDaysWrap">
+        <span>Powtarzaj co</span>
+        <input type="number" class="custom-days-input" id="customDaysInput" min="2" max="365" value="10" />
+        <span>dni</span>
+      </div>
+
       <div class="modal-actions">
         <button class="btn-cancel" id="closeModalBtn">Anuluj</button>
         <button class="btn-save" id="saveTaskBtn">Zapisz</button>
@@ -504,12 +609,15 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "moj_planer_dnia_v1";
+    const STORAGE_KEY = "moj_planer_dnia_v2";
+    const LEGACY_KEY = "moj_planer_dnia_v1";
     const MAX_TASKS = 15;
 
     // State structure:
-    // rules: [{ id, text, freq: 'once'|'daily'|'weekly'|'biweekly'|'monthly', startDate: 'YYYY-MM-DD', endDate: null|'YYYY-MM-DD', skippedDates: [] }]
+    // rules: [{ id, text, freq, intervalDays?, order, startDate, endDate, skippedDates }]
     // completions: { 'YYYY-MM-DD': { [ruleId]: true } }
+    // dayOrders: { 'YYYY-MM-DD': [ruleId1, ruleId2, ...] } // custom order per day
+    // settings: { autoBottom: true }
     let state = loadState();
     let currentDate = toDateStr(new Date());
     let editingRuleId = null;
@@ -518,10 +626,18 @@
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            rules: parsed.rules || [],
+            completions: parsed.completions || {},
+            dayOrders: parsed.dayOrders || {},
+            settings: { autoBottom: parsed.settings?.autoBottom !== undefined ? parsed.settings.autoBottom : true }
+          };
+        }
       } catch (e) {}
-      return { rules: [], completions: {} };
+      return { rules: [], completions: {}, dayOrders: {}, settings: { autoBottom: true } };
     }
 
     function saveState() {
@@ -557,30 +673,89 @@
       if (rule.endDate && dateStr > rule.endDate) return false;
       if (rule.skippedDates && rule.skippedDates.includes(dateStr)) return false;
 
-      if (rule.freq === "once") {
-        return dateStr === rule.startDate;
+      const dayOfWeek = parseDate(dateStr).getDay(); // 0 = Sun, 6 = Sat
+
+      switch (rule.freq) {
+        case "once":
+          return dateStr === rule.startDate;
+        case "daily":
+          return true;
+        case "weekdays":
+          return dayOfWeek >= 1 && dayOfWeek <= 5;
+        case "weekends":
+          return dayOfWeek === 0 || dayOfWeek === 6;
+        case "weekly":
+          return diffDays(rule.startDate, dateStr) % 7 === 0;
+        case "biweekly":
+          return diffDays(rule.startDate, dateStr) % 14 === 0;
+        case "days20":
+          return diffDays(rule.startDate, dateStr) % 20 === 0;
+        case "days30":
+          return diffDays(rule.startDate, dateStr) % 30 === 0;
+        case "custom_days": {
+          const step = Math.max(2, Number(rule.intervalDays) || 10);
+          return diffDays(rule.startDate, dateStr) % step === 0;
+        }
+        case "monthly": {
+          const s = parseDate(rule.startDate);
+          const t = parseDate(dateStr);
+          const lastDayOfTargetMonth = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate();
+          const expectedDay = Math.min(s.getDate(), lastDayOfTargetMonth);
+          return t.getDate() === expectedDay;
+        }
+        default:
+          return false;
       }
-      if (rule.freq === "daily") {
-        return true;
-      }
-      if (rule.freq === "weekly") {
-        return diffDays(rule.startDate, dateStr) % 7 === 0;
-      }
-      if (rule.freq === "biweekly") {
-        return diffDays(rule.startDate, dateStr) % 14 === 0;
-      }
-      if (rule.freq === "monthly") {
-        const s = parseDate(rule.startDate);
-        const t = parseDate(dateStr);
-        const lastDayOfTargetMonth = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate();
-        const expectedDay = Math.min(s.getDate(), lastDayOfTargetMonth);
-        return t.getDate() === expectedDay;
-      }
-      return false;
     }
 
     function getTasksForDate(dateStr) {
-      return state.rules.filter(r => matchesRuleOnDate(r, dateStr)).slice(0, MAX_TASKS);
+      const matching = state.rules.filter(r => matchesRuleOnDate(r, dateStr));
+      const customOrder = state.dayOrders[dateStr] || [];
+
+      // Sort first by manual order (dayOrders if set, else global rule order)
+      matching.sort((a, b) => {
+        const idxA = customOrder.indexOf(a.id);
+        const idxB = customOrder.indexOf(b.id);
+        if (idxA !== -1 && idxB !== -1) return idxA - idxB;
+        if (idxA !== -1) return -1;
+        if (idxB !== -1) return 1;
+        return (a.order ?? 0) - (b.order ?? 0);
+      });
+
+      const limited = matching.slice(0, MAX_TASKS);
+
+      // If autoBottom is enabled, push completed tasks to the bottom while keeping relative order
+      if (state.settings.autoBottom) {
+        const todo = limited.filter(t => !isTaskDone(dateStr, t.id));
+        const done = limited.filter(t => isTaskDone(dateStr, t.id));
+        return [...todo, ...done];
+      }
+
+      return limited;
+    }
+
+    function moveTask(dateStr, ruleId, direction) {
+      // Get current visible order on this date
+      const currentList = getTasksForDate(dateStr);
+      const ids = currentList.map(t => t.id);
+      const idx = ids.indexOf(ruleId);
+      if (idx === -1) return;
+
+      const targetIdx = idx + direction;
+      if (targetIdx < 0 || targetIdx >= ids.length) return;
+
+      // Swap
+      [ids[idx], ids[targetIdx]] = [ids[targetIdx], ids[idx]];
+
+      // Save day-specific order and also update global order for recurring convenience
+      state.dayOrders[dateStr] = ids;
+      ids.forEach((id, position) => {
+        const rule = state.rules.find(r => r.id === id);
+        if (rule) rule.order = position;
+      });
+
+      saveState();
+      render();
     }
 
     function isTaskDone(dateStr, ruleId) {
@@ -594,13 +769,20 @@
       render();
     }
 
-    const FREQ_LABELS = {
-      once: "",
-      daily: "Codziennie",
-      weekly: "Co tydzień",
-      biweekly: "Co 2 tyg.",
-      monthly: "Co miesiąc"
-    };
+    function getFreqBadgeText(task) {
+      switch (task.freq) {
+        case "daily": return "Codziennie";
+        case "weekdays": return "Dni robocze (Pn–Pt)";
+        case "weekends": return "Weekendy (Sb–Nd)";
+        case "weekly": return "Co tydzień";
+        case "biweekly": return "Co 2 tyg.";
+        case "days20": return "Co 20 dni";
+        case "days30": return "Co 30 dni";
+        case "monthly": return "Co miesiąc";
+        case "custom_days": return `Co ${task.intervalDays || 10} dni`;
+        default: return "";
+      }
+    }
 
     function formatDisplayDate(dateStr) {
       const todayStr = toDateStr(new Date());
@@ -632,6 +814,7 @@
       document.getElementById("dateTitle").textContent = info.title;
       document.getElementById("dateSub").textContent = info.sub;
       document.getElementById("dateInput").value = currentDate;
+      document.getElementById("autoBottomCheckbox").checked = state.settings.autoBottom;
 
       const tasks = getTasksForDate(currentDate);
       const doneCount = tasks.filter(t => isTaskDone(currentDate, t.id)).length;
@@ -669,8 +852,9 @@
         const card = document.createElement("div");
         card.className = `task-card ${done ? "done" : "todo"}`;
 
-        const badgeHtml = FREQ_LABELS[task.freq]
-          ? `<span class="task-badge">↻ ${FREQ_LABELS[task.freq]}</span>`
+        const badgeText = getFreqBadgeText(task);
+        const badgeHtml = badgeText
+          ? `<span class="task-badge">↻ ${badgeText}</span>`
           : "";
 
         card.innerHTML = `
@@ -681,14 +865,28 @@
             ${badgeHtml}
           </div>
           <div class="task-actions">
+            <div class="move-col">
+              <button class="move-btn up-btn" title="Przesuń w górę" ${idx === 0 ? "disabled" : ""}>▲</button>
+              <button class="move-btn down-btn" title="Przesuń w dół" ${idx === tasks.length - 1 ? "disabled" : ""}>▼</button>
+            </div>
             <button class="icon-btn edit-btn" title="Edytuj">✎</button>
             <button class="icon-btn del-btn" title="Usuń">✕</button>
           </div>
         `;
 
         card.addEventListener("click", (e) => {
-          if (e.target.closest(".icon-btn")) return;
+          if (e.target.closest(".icon-btn") || e.target.closest(".move-btn")) return;
           toggleTaskDone(currentDate, task.id);
+        });
+
+        card.querySelector(".up-btn").addEventListener("click", (e) => {
+          e.stopPropagation();
+          moveTask(currentDate, task.id, -1);
+        });
+
+        card.querySelector(".down-btn").addEventListener("click", (e) => {
+          e.stopPropagation();
+          moveTask(currentDate, task.id, 1);
         });
 
         card.querySelector(".edit-btn").addEventListener("click", (e) => {
@@ -711,19 +909,34 @@
       }[m]));
     }
 
+    // Auto-bottom toggle
+    document.getElementById("autoBottomCheckbox").addEventListener("change", (e) => {
+      state.settings.autoBottom = e.target.checked;
+      saveState();
+      render();
+    });
+
     // Modal handlers
     const taskModal = document.getElementById("taskModal");
     const taskInput = document.getElementById("taskInput");
+    const customDaysWrap = document.getElementById("customDaysWrap");
+    const customDaysInput = document.getElementById("customDaysInput");
 
-    function setFreqUI(freq) {
+    function setFreqUI(freq, intervalDays = 10) {
       selectedFreq = freq;
       document.querySelectorAll(".freq-option").forEach(el => {
         el.classList.toggle("active", el.dataset.freq === freq);
       });
+      if (freq === "custom_days") {
+        customDaysWrap.classList.add("visible");
+        customDaysInput.value = intervalDays || 10;
+      } else {
+        customDaysWrap.classList.remove("visible");
+      }
     }
 
     document.querySelectorAll(".freq-option").forEach(el => {
-      el.addEventListener("click", () => setFreqUI(el.dataset.freq));
+      el.addEventListener("click", () => setFreqUI(el.dataset.freq, customDaysInput.value));
     });
 
     document.getElementById("openAddModalBtn").addEventListener("click", () => {
@@ -739,7 +952,7 @@
       editingRuleId = task.id;
       document.getElementById("modalTitle").textContent = "Edytuj zadanie";
       taskInput.value = task.text;
-      setFreqUI(task.freq);
+      setFreqUI(task.freq, task.intervalDays || 10);
       taskModal.classList.add("open");
       setTimeout(() => taskInput.focus(), 80);
     }
@@ -752,16 +965,21 @@
       const text = taskInput.value.trim();
       if (!text) return;
 
+      const intervalDays = selectedFreq === "custom_days"
+        ? Math.max(2, Math.min(365, Number(customDaysInput.value) || 10))
+        : null;
+
       if (editingRuleId) {
         const rule = state.rules.find(r => r.id === editingRuleId);
         if (rule) {
           if (rule.freq !== "once" && rule.startDate < currentDate) {
-            // End old rule yesterday, start updated rule today
             rule.endDate = addDays(currentDate, -1);
             state.rules.push({
               id: "r_" + Date.now(),
               text,
               freq: selectedFreq,
+              intervalDays,
+              order: rule.order ?? state.rules.length,
               startDate: currentDate,
               endDate: null,
               skippedDates: []
@@ -769,6 +987,7 @@
           } else {
             rule.text = text;
             rule.freq = selectedFreq;
+            rule.intervalDays = intervalDays;
             if (selectedFreq === "once") {
               rule.startDate = currentDate;
               rule.endDate = null;
@@ -777,10 +996,13 @@
         }
       } else {
         if (getTasksForDate(currentDate).length >= MAX_TASKS) return;
+        const maxOrder = state.rules.reduce((m, r) => Math.max(m, r.order ?? 0), -1);
         state.rules.push({
           id: "r_" + Date.now(),
           text,
           freq: selectedFreq,
+          intervalDays,
+          order: maxOrder + 1,
           startDate: currentDate,
           endDate: null,
           skippedDates: []
